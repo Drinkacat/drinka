@@ -1,83 +1,134 @@
 
+// ================= FORMULARIO =================
+
 const formulario = document.getElementById("formulario-proyecto");
 const mensaje = document.getElementById("mensaje-formulario");
 
-const SERVICE_ID = "service_drinka";
-const TEMPLATE_ID = "template_36p4bhc";
-const PUBLIC_KEY = "uVLAioW3JyTgDFU4E";
-
-// Inicializar EmailJS
-if (typeof emailjs !== "undefined") {
-    emailjs.init({
-        publicKey: PUBLIC_KEY
-    });
-}
-
 if (formulario && mensaje) {
-    formulario.addEventListener("submit", async function (evento) {
+    formulario.addEventListener("submit", function (evento) {
         evento.preventDefault();
 
-        // Comprobar que los campos obligatorios estén completos
         if (!formulario.checkValidity()) {
             formulario.reportValidity();
-            return;
-        }
-
-        // Protección antispam
-        const campoAntispam = formulario.elements.namedItem("website");
-
-        if (campoAntispam && campoAntispam.value.trim() !== "") {
-            return;
-        }
-
-        // Comprobar que EmailJS esté disponible
-        if (typeof emailjs === "undefined") {
-            mensaje.textContent = "No se pudo conectar con el servicio de envío. Recarga la página e inténtalo nuevamente.";
+            mensaje.textContent =
+                "Por favor, completa los campos obligatorios.";
             mensaje.style.color = "#B54747";
             mensaje.style.display = "block";
             return;
         }
 
-        const boton = formulario.querySelector('button[type="submit"]');
-        const textoOriginal = boton.textContent;
+        mensaje.textContent =
+            "¡Gracias por confiar en Drinka! Tu solicitud está lista. Pronto podrás enviarla directamente desde nuestra página.";
 
-        // Preparar los datos del formulario
-        const parametros = {
-            nombre: formulario.elements.namedItem("nombre").value.trim(),
-            negocio: formulario.elements.namedItem("negocio").value.trim(),
-            correo: formulario.elements.namedItem("correo").value.trim(),
-            telefono: formulario.elements.namedItem("telefono").value.trim(),
-            tipo_proyecto: formulario.elements.namedItem("tipo-proyecto").value,
-            plan: formulario.elements.namedItem("plan").value,
-            presupuesto: formulario.elements.namedItem("presupuesto").value,
-            descripcion: formulario.elements.namedItem("descripcion").value.trim()
-        };
+        mensaje.style.color = "#536B50";
+        mensaje.style.display = "block";
 
-        // Mostrar estado de envío
-        boton.disabled = true;
-        boton.textContent = "Enviando...";
+        formulario.reset();
+    });
+}
 
-        try {
-            await emailjs.send(
-                SERVICE_ID,
-                TEMPLATE_ID,
-                parametros
-            );
 
-            mensaje.textContent = "¡Gracias por confiar en Drinka! Tu solicitud fue enviada correctamente.";
-            mensaje.style.color = "#536B50";
-            formulario.reset();
+// ================= PLANES =================
 
-        } catch (error) {
-            console.error("Error al enviar la solicitud:", error);
+// Al presionar "Solicitar información",
+// el formulario seleccionará automáticamente el plan.
 
-            mensaje.textContent = "No pudimos enviar tu solicitud. Inténtalo nuevamente o escríbenos a drinkacat@gmail.com.";
-            mensaje.style.color = "#B54747";
+const botonesPlanes = document.querySelectorAll("[data-plan]");
+const selectorPlan = document.getElementById("plan");
 
-        } finally {
-            mensaje.style.display = "block";
-            boton.disabled = false;
-            boton.textContent = textoOriginal;
+botonesPlanes.forEach(function (boton) {
+    boton.addEventListener("click", function () {
+        if (selectorPlan) {
+            selectorPlan.value = boton.dataset.plan;
+        }
+    });
+});
+
+
+// ================= VENTANA DEL PROYECTO =================
+
+const modalProyecto = document.getElementById("modal-proyecto");
+const botonAbrirProyecto = document.getElementById("abrir-proyecto");
+const botonCerrarProyecto = document.getElementById("cerrar-proyecto");
+
+function abrirProyecto() {
+    if (!modalProyecto) return;
+
+    modalProyecto.classList.add("activo");
+    modalProyecto.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+
+    if (botonCerrarProyecto) {
+        botonCerrarProyecto.focus();
+    }
+}
+
+function cerrarProyecto() {
+    if (!modalProyecto) return;
+
+    modalProyecto.classList.remove("activo");
+    modalProyecto.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+
+    if (botonAbrirProyecto) {
+        botonAbrirProyecto.focus();
+    }
+}
+
+if (botonAbrirProyecto) {
+    botonAbrirProyecto.addEventListener("click", abrirProyecto);
+}
+
+if (botonCerrarProyecto) {
+    botonCerrarProyecto.addEventListener("click", cerrarProyecto);
+}
+
+// Cerrar al presionar fuera de la ventana.
+
+if (modalProyecto) {
+    modalProyecto.addEventListener("click", function (evento) {
+        if (evento.target === modalProyecto) {
+            cerrarProyecto();
         }
     });
 }
+
+// Cerrar al presionar Escape.
+
+document.addEventListener("keydown", function (evento) {
+    if (
+        evento.key === "Escape" &&
+        modalProyecto &&
+        modalProyecto.classList.contains("activo")
+    ) {
+        cerrarProyecto();
+    }
+});
+
+
+// ================= DESPLEGABLES DE PLANES =================
+
+const detallesPlanes = document.querySelectorAll(".plan-detalles");
+
+detallesPlanes.forEach(function (detalle) {
+
+    const boton = detalle.querySelector("summary");
+
+    boton.addEventListener("click", function () {
+
+        // Si el plan está cerrado, cerrar los demás.
+        if (!detalle.open) {
+
+            detallesPlanes.forEach(function (otroDetalle) {
+
+                if (otroDetalle !== detalle) {
+                    otroDetalle.removeAttribute("open");
+                }
+
+            });
+
+        }
+
+    });
+
+});
