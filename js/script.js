@@ -1,31 +1,74 @@
-
 // ================= FORMULARIO =================
 
 const formulario = document.getElementById("formulario-proyecto");
 const mensaje = document.getElementById("mensaje-formulario");
 
+emailjs.init({
+    publicKey: "uVLAioW3JyTgDFU4E"
+});
+
 if (formulario && mensaje) {
-    formulario.addEventListener("submit", function (evento) {
+    formulario.addEventListener("submit", async function (evento) {
         evento.preventDefault();
 
         if (!formulario.checkValidity()) {
             formulario.reportValidity();
-            mensaje.textContent =
-                "Por favor, completa los campos obligatorios.";
-            mensaje.style.color = "#B54747";
-            mensaje.style.display = "block";
             return;
         }
 
-        mensaje.textContent =
-            "¡Gracias por confiar en Drinka! Tu solicitud está lista. Pronto podrás enviarla directamente desde nuestra página.";
+        // Evitar envíos de bots
+        const campoAntispam = formulario.elements["website"];
 
+        if (campoAntispam && campoAntispam.value.trim() !== "") {
+            return;
+        }
+
+        const botonEnviar = formulario.querySelector('button[type="submit"]');
+
+        if (botonEnviar) botonEnviar.disabled = true;
+
+        mensaje.textContent = "Enviando tu solicitud...";
         mensaje.style.color = "#536B50";
         mensaje.style.display = "block";
 
-        formulario.reset();
+        const datos = {
+            nombre: formulario.elements["nombre"].value,
+            negocio: formulario.elements["negocio"].value,
+            correo: formulario.elements["correo"].value,
+            telefono: formulario.elements["telefono"].value,
+            tipo_proyecto: formulario.elements["tipo-proyecto"].value,
+            plan: formulario.elements["plan"].value,
+            presupuesto: formulario.elements["presupuesto"].value,
+            descripcion: formulario.elements["descripcion"].value
+        };
+
+        try {
+            await emailjs.send(
+                "service_drinka",
+                "template_36p4bhc",
+                datos
+            );
+
+            mensaje.textContent =
+                "¡Gracias por confiar en Drinka! Tu solicitud se envió correctamente.";
+
+            mensaje.style.color = "#536B50";
+            formulario.reset();
+
+        } catch (error) {
+            console.error("Error al enviar:", error);
+
+            mensaje.textContent =
+                "No pudimos enviar tu solicitud. Inténtalo nuevamente.";
+
+            mensaje.style.color = "#B54747";
+
+        } finally {
+            if (botonEnviar) botonEnviar.disabled = false;
+        }
     });
 }
+
 
 
 // ================= PLANES =================
@@ -132,3 +175,4 @@ detallesPlanes.forEach(function (detalle) {
     });
 
 });
+
