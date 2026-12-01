@@ -1,5 +1,4 @@
 // ================= FORMULARIO =================
-
 const formulario = document.getElementById("formulario-proyecto");
 const mensaje = document.getElementById("mensaje-formulario");
 
