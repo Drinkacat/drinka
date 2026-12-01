@@ -175,4 +175,3 @@ detallesPlanes.forEach(function (detalle) {
     });
 
 });
-
